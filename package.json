@@ -1,0 +1,18 @@
+{
+  "name": "animal-betting-v2",
+  "version": "2.0.0",
+  "description": "Animal Betting Game – Tournament Mode",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "socket.io": "^4.7.2"
+  }
+}

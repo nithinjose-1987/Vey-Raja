@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Animal Betting – Tournament</title>
+<script src="/socket.io/socket.io.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--sur:#fff;--sur2:#f0efe9;
+  --bd:rgba(0,0,0,.12);--bd2:rgba(0,0,0,.22);
+  --tx:#1a1a18;--tx2:#6b6b67;--tx3:#9a9a96;
+  --blu-bg:#e6f1fb;--blu:#185fa5;--blu-bd:rgba(24,95,165,.3);
+  --grn-bg:#eaf3de;--grn:#3b6d11;--grn-bd:rgba(59,109,17,.3);
+  --amb-bg:#faeeda;--amb:#854f0b;--amb-bd:rgba(133,79,11,.3);
+  --red-bg:#fcebeb;--red:#a32d2d;--red-bd:rgba(163,45,45,.3);
+  --pur-bg:#eeedfe;--pur:#3c3489;
+  --r:8px;--rl:12px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a18;--sur:#242422;--sur2:#2e2e2c;
+    --bd:rgba(255,255,255,.1);--bd2:rgba(255,255,255,.2);
+    --tx:#f0efe9;--tx2:#9a9a96;--tx3:#6b6b67;
+    --blu-bg:#042c53;--blu:#85b7eb;
+    --grn-bg:#173404;--grn:#97c459;--grn-bd:rgba(151,196,89,.3);
+    --amb-bg:#412402;--amb:#ef9f27;--amb-bd:rgba(239,159,39,.3);
+    --red-bg:#501313;--red:#f09595;--red-bd:rgba(240,149,149,.3);
+    --pur-bg:#26215c;--pur:#afa9ec;
+  }
+}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100vh;-webkit-tap-highlight-color:transparent}
+#app{max-width:980px;margin:0 auto;padding:1.25rem;overflow-x:hidden}
+h1{font-size:22px;font-weight:500;margin-bottom:4px}
+.sub{font-size:14px;color:var(--tx2);margin-bottom:1.5rem}
+.sh{font-size:11px;font-weight:500;color:var(--tx2);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px}
+label{display:block;font-size:12px;color:var(--tx2);margin-bottom:4px}
+input[type=text],input[type=number],input[type=password],select{
+  width:100%;padding:8px 10px;border:.5px solid var(--bd2);border-radius:var(--r);
+  background:var(--sur);color:var(--tx);font-size:16px;font-family:var(--font);outline:none;min-height:44px;
+}
+input:focus,select:focus{border-color:var(--blu)}
+input[type=range]{width:100%;accent-color:var(--blu);height:20px;cursor:pointer}
+button{
+  padding:8px 16px;min-height:44px;border:.5px solid var(--bd2);border-radius:var(--r);
+  background:var(--sur);color:var(--tx);font-size:13px;font-family:var(--font);
+  cursor:pointer;touch-action:manipulation;transition:background .12s,transform .1s;white-space:nowrap;
+}
+button:active{transform:scale(.97);opacity:.9}
+button.pri{background:var(--blu);color:#fff;border-color:transparent}
+button.grn{background:var(--grn);color:#fff;border-color:transparent}
+button.amb{background:var(--amb-bg);color:var(--amb);border-color:var(--amb-bd)}
+button.red{color:var(--red);border-color:var(--red-bd)}
+button.sm{font-size:11px;padding:4px 10px;min-height:30px}
+button:disabled{opacity:.45;cursor:default}
+.divider{border:none;border-top:.5px solid var(--bd);margin:.875rem 0}
+.fgap{margin-bottom:8px}
+
+/* ── HOME ── */
+.home-wrap{max-width:500px;margin:2rem auto 0}
+.tabs{display:flex;gap:6px;margin-bottom:1.25rem;background:var(--sur2);padding:4px;border-radius:var(--rl);border:.5px solid var(--bd)}
+.tab{flex:1;padding:8px 4px;border:none;background:transparent;color:var(--tx2);font-size:12px;font-family:var(--font);border-radius:8px;cursor:pointer;min-height:36px;transition:all .15s}
+.tab.act{background:var(--sur);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.hcard{background:var(--sur);border:.5px solid var(--bd);border-radius:var(--rl);padding:1.25rem}
+.hico{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:.6rem}
+.htit{font-size:14px;font-weight:500;margin-bottom:3px}
+.hdsc{font-size:12px;color:var(--tx2);margin-bottom:.75rem}
+.mdiv{border:none;border-top:.5px solid var(--bd);margin:.75rem 0}
+.inote{font-size:12px;color:var(--tx3);text-align:center;margin-top:.75rem}
+
+/* ── FEATURED TOURNAMENT BANNER ── */
+.feat-banner{background:var(--sur);border:.5px solid var(--bd);border-radius:var(--rl);padding:.875rem;margin-bottom:1.25rem}
+.feat-hdr{display:flex;align-items:center;gap:8px;margin-bottom:.5rem}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.feat-title{font-size:14px;font-weight:500}
+.feat-meta{font-size:12px;color:var(--tx2);margin-bottom:.6rem}
+.feat-lb{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:.6rem}
+.feat-lbitem{font-size:12px;background:var(--sur2);border-radius:var(--r);padding:3px 8px}
+
+/* ── ADMIN DASHBOARD ── */
+.dash-wrap{max-width:700px;margin:0 auto}
+.admin-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:8px}
+.tcard{background:var(--sur);border:.5px solid var(--bd);border-radius:var(--rl);padding:1rem;margin-bottom:10px}
+.tcard-hdr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tcode{font-size:18px;font-weight:500;letter-spacing:.1em;padding:4px 10px;background:var(--sur2);border:.5px solid var(--bd2);border-radius:var(--r)}
+.tstatus{font-size:11px;padding:2px 8px;border-radius:var(--r);background:var(--grn-bg);color:var(--grn)}
+.tfeatured{font-size:11px;padding:2px 8px;border-radius:var(--r);background:var(--amb-bg);color:var(--amb)}
+.tname{font-size:14px;font-weight:500}
+.tcoord{font-size:12px;color:var(--tx2)}
+.tbtns{display:flex;gap:6px;flex-wrap:wrap}
+.create-form{background:var(--sur2);border:.5px solid var(--bd);border-radius:var(--rl);padding:1rem;margin-bottom:1.25rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}}
+/* management panel */
+.mgmt-panel{border-top:.5px solid var(--bd);margin-top:10px;padding-top:10px}
+.mgmt-section{margin-bottom:10px}
+.player-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:.5px solid var(--bd)}
+.player-row:last-child{border-bottom:none}
+.player-name{flex:1;font-size:12px;font-weight:500}
+.player-bal{font-size:11px;color:var(--tx2)}
+.topup-row{display:grid;grid-template-columns:1fr 100px auto;gap:8px;align-items:flex-end;margin-top:6px}
+
+/* ── GAME LAYOUT ── */
+.glayout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:start}
+@media(max-width:620px){
+  .glayout{grid-template-columns:1fr}
+  #app{padding:.75rem}
+  .lb{position:static}
+}
+
+/* ── GAME HEADER ── */
+.rhdr{display:flex;align-items:center;gap:10px;margin-bottom:.875rem;flex-wrap:wrap}
+.codebadge{font-size:18px;font-weight:600;letter-spacing:.15em;padding:5px 12px;background:var(--sur2);border:.5px solid var(--bd2);border-radius:var(--r)}
+.rtag{font-size:11px;padding:2px 8px;border-radius:var(--r)}
+.rtag-c{background:var(--blu-bg);color:var(--blu)}
+.rtag-p{background:var(--grn-bg);color:var(--grn)}
+.rtag-s{background:var(--pur-bg);color:var(--pur)}
+.baltag{font-size:11px;padding:2px 8px;border-radius:var(--r);background:var(--amb-bg);color:var(--amb);font-weight:500}
+.offline-bar{background:var(--red-bg);border:.5px solid var(--red-bd);border-radius:var(--r);padding:6px 10px;font-size:12px;color:var(--red);margin-bottom:.75rem;text-align:center}
+
+/* ── SET PROGRESS ── */
+.set-prog{display:flex;align-items:center;gap:8px;margin-bottom:1rem}
+.set-pip{width:28px;height:28px;border-radius:50%;border:2px solid var(--bd2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--tx3);flex-shrink:0}
+.set-pip.done{background:var(--grn);border-color:var(--grn);color:#fff}
+.set-pip.curr{background:var(--blu);border-color:var(--blu);color:#fff}
+.set-pip-line{flex:1;height:2px;background:var(--bd2)}
+.set-pip-line.done{background:var(--grn)}
+.set-info{font-size:12px;color:var(--tx2);margin-left:4px}
+
+/* ── ANIMAL CARDS ── */
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:1rem}
+.card{border:1.5px solid var(--bd);border-radius:var(--rl);padding:12px 6px 9px;text-align:center;background:var(--sur);user-select:none;transition:border-color .12s,opacity .15s;position:relative;min-height:100px}
+.card.tap{cursor:pointer}
+.card.tap:active{opacity:.8}
+.card.sel{border:2px solid var(--blu);background:var(--blu-bg)}
+.card.bsel{border:2px solid var(--amb);background:var(--amb-bg)}
+.card.win{border:2px solid var(--grn);background:var(--grn-bg)}
+.card.bwin{border:2px solid var(--amb);background:var(--amb-bg)}
+.card.lose{opacity:.28}
+.bcrown{position:absolute;top:-8px;right:-6px;font-size:16px}
+.bbadge{position:absolute;top:4px;right:4px;font-size:9px;font-weight:500;padding:1px 5px;border-radius:var(--r);background:var(--amb);color:#fff}
+.c1{background:var(--blu-bg);color:var(--blu)}.c2{background:var(--amb-bg);color:var(--amb)}
+.c3{background:var(--sur2);color:var(--tx2)}.c4{background:var(--red-bg);color:var(--red)}
+.c5{background:var(--grn-bg);color:var(--grn)}.c6{background:var(--pur-bg);color:var(--pur)}
+.cnum{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;margin:0 auto 4px}
+.cemoji{font-size:1.7rem;line-height:1;margin-bottom:4px;display:block}
+.cml{font-size:13px;font-weight:700;font-family:'Manjari',sans-serif;display:block}
+.cen{font-size:10px;color:var(--tx2);display:block;margin-top:1px}
+.cbets{font-size:10px;color:var(--tx3);margin-top:2px;min-height:13px}
+
+/* ── BET FORM ── */
+.betform{background:var(--sur2);border:.5px solid var(--bd);border-radius:var(--rl);padding:.875rem;margin-bottom:1rem}
+.betsel{font-size:13px;color:var(--tx2);margin-bottom:.6rem}
+.betsel strong{font-weight:500;color:var(--tx)}
+.rlabels{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);margin-top:2px}
+/* bet amount tiles */
+.bet-tiles{display:flex;gap:7px;flex-wrap:wrap;margin:.6rem 0}
+.bet-tile{flex:1;min-width:52px;padding:9px 4px;border:1.5px solid var(--bd2);border-radius:var(--r);
+  background:var(--sur);color:var(--tx);font-size:14px;font-weight:600;text-align:center;
+  cursor:pointer;transition:border-color .12s,background .12s;min-height:44px;touch-action:manipulation}
+.bet-tile:active{transform:scale(.96)}
+.bet-tile.sel{background:var(--blu);color:#fff;border-color:var(--blu)}
+.bet-tile.dis{opacity:.3;cursor:default;pointer-events:none}
+.bet-tile.custom{font-size:18px;color:var(--tx2);letter-spacing:0}
+.bet-tile.custom.sel{background:var(--sur2);color:var(--blu);border-color:var(--blu)}
+.bet-custom-wrap{display:flex;align-items:center;gap:8px;margin-top:4px;animation:fadeIn .15s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.bet-custom-wrap input{flex:1;padding:8px 10px;border:1.5px solid var(--blu);border-radius:var(--r);
+  font-size:16px;font-weight:600;background:var(--sur);color:var(--tx);outline:none;min-height:44px;text-align:center}
+.bet-custom-hint{font-size:11px;color:var(--tx3);text-align:right;margin-top:2px}
+/* admin bet config widget */
+.bet-cfg{background:var(--sur2);border:.5px solid var(--bd);border-radius:var(--rl);padding:.875rem;margin-bottom:1rem}
+.bet-cfg-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:flex-end}
+@media(max-width:500px){.bet-cfg-grid{grid-template-columns:1fr 1fr;}}
+.bet-preview{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.bet-prev-tile{padding:4px 10px;border:1.5px solid var(--blu-bd);border-radius:var(--r);background:var(--blu-bg);color:var(--blu);font-size:12px;font-weight:600}
+
+/* ── BONUS ── */
+.bsec{background:var(--amb-bg);border:.5px solid var(--amb-bd);border-radius:var(--rl);padding:.875rem;margin-bottom:1rem}
+.bsgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:8px}
+@media(max-width:500px){.bsgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.btile{border:1.5px solid var(--amb-bd);border-radius:var(--r);padding:7px 4px 5px;text-align:center;cursor:pointer;background:var(--sur);touch-action:manipulation}
+.btile.on{border:2px solid var(--amb);background:var(--amb)}
+.btile.on .btml,.btile.on .btnum{color:rgba(255,255,255,.85)}
+.btemoji{font-size:1.3rem;line-height:1;display:block;margin-bottom:2px}
+.btml{font-size:11px;font-weight:700;font-family:'Manjari',sans-serif;color:var(--amb);display:block}
+.btnum{font-size:10px;color:var(--tx3);display:block}
+
+/* ── BETS LIST ── */
+.bitem{display:flex;align-items:center;gap:7px;padding:6px 9px;border:.5px solid var(--bd);border-radius:var(--r);background:var(--sur);margin-bottom:5px;font-size:12px}
+.bitem.wi{background:var(--grn-bg);border-color:var(--grn-bd)}
+.bitem.bwi{background:var(--amb-bg);border-color:var(--amb-bd)}
+.bitem.lo{opacity:.38}
+.btag{font-size:10px;font-weight:500;padding:2px 6px;border-radius:var(--r)}
+.bpname{font-weight:500;flex:1;color:var(--tx)}
+.medot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--blu);margin-left:3px;vertical-align:middle}
+.bamt{color:var(--tx2)}
+.wpay{font-weight:500;color:var(--grn)}
+.bpay{font-weight:500;color:var(--amb)}
+.empty{font-size:12px;color:var(--tx3);text-align:center;padding:.75rem;font-style:italic}
+.outbann{background:var(--red-bg);border:.5px solid var(--red-bd);border-radius:var(--r);padding:8px 12px;font-size:13px;color:var(--red);margin-bottom:.75rem;text-align:center}
+
+/* ── DICE ── */
+.drow{display:flex;align-items:center;gap:14px;padding:.5rem 0}
+.dice{width:64px;height:64px;flex-shrink:0;border:2px solid var(--bd2);border-radius:12px;background:var(--sur);display:flex;align-items:center;justify-content:center;position:relative;transition:border-color .2s}
+.dice.rolling{border-color:var(--amb);box-shadow:0 0 12px rgba(133,79,11,.35)}
+.dq{font-size:26px;font-weight:500;color:var(--tx)}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--tx);position:absolute}
+.d-tl{top:11px;left:11px}.d-tr{top:11px;right:11px}
+.d-ml{top:50%;left:11px;transform:translateY(-50%)}.d-mr{top:50%;right:11px;transform:translateY(-50%)}
+.d-mm{top:50%;left:50%;transform:translate(-50%,-50%)}
+.d-bl{bottom:11px;left:11px}.d-br{bottom:11px;right:11px}
+@keyframes dshake{
+  0%,100%{transform:rotate(0) scale(1)}
+  15%{transform:rotate(-18deg) scale(1.08)}
+  30%{transform:rotate(18deg) scale(.94)}
+  45%{transform:rotate(-12deg) scale(1.05)}
+  60%{transform:rotate(12deg) scale(.97)}
+  75%{transform:rotate(-6deg) scale(1.02)}
+}
+.dice.roll{animation:dshake 1.3s ease-out}
+.dbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rolling-label{font-size:13px;color:var(--amb);font-weight:500;font-style:italic;animation:fadeText 0.6s infinite alternate}
+@keyframes fadeText{from{opacity:.6}to{opacity:1}}
+
+/* ── WINNER ANNOUNCE ── */
+.wann{text-align:center;padding:1rem;border-radius:var(--rl);background:var(--grn-bg);border:1.5px solid var(--grn-bd);margin-bottom:1rem}
+.wann.bon{background:var(--amb-bg);border-color:var(--amb-bd)}
+.wann.none{background:var(--red-bg);border-color:var(--red-bd)}
+.wemoji{font-size:2.4rem;line-height:1;display:block;margin-bottom:5px}
+.wlabel{font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px;color:var(--grn)}
+.wann.bon .wlabel{color:var(--amb)}.wann.none .wlabel{color:var(--red)}
+.wname{font-size:22px;font-weight:700;font-family:'Manjari',sans-serif;color:var(--grn)}
+.wann.bon .wname{color:var(--amb)}.wann.none .wname{color:var(--red)}
+.wsub{font-size:12px;margin-top:3px;color:var(--grn);opacity:.85}
+.wann.bon .wsub{color:var(--amb)}.wann.none .wsub{color:var(--red)}
+.bonhit{display:inline-block;background:var(--amb);color:#fff;font-size:11px;font-weight:500;padding:2px 10px;border-radius:var(--r);margin-top:5px}
+
+/* ── RESULT BANNERS ── */
+.res{padding:10px 13px;border-radius:var(--rl);font-size:13px;margin-top:.75rem}
+.res.win{background:var(--grn-bg);border:.5px solid var(--grn-bd);color:var(--grn)}
+.res.bwin{background:var(--amb-bg);border:.5px solid var(--amb-bd);color:var(--amb)}
+.res.lose{background:var(--red-bg);border:.5px solid var(--red-bd);color:var(--red)}
+.res.neut{background:var(--sur2);border:.5px solid var(--bd);color:var(--tx2)}
+
+/* ── ENDED TOURNAMENT ── */
+.ended-banner{background:var(--sur2);border:1.5px solid var(--bd2);border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem;text-align:center}
+.ended-trophy{font-size:3rem;line-height:1;display:block;margin-bottom:.5rem}
+.ended-title{font-size:20px;font-weight:700;font-family:'Manjari',sans-serif;margin-bottom:.25rem}
+.ended-sub{font-size:13px;color:var(--tx2);margin-bottom:1rem}
+.ended-lb{background:var(--sur);border:.5px solid var(--bd);border-radius:var(--rl);padding:.875rem;margin-bottom:1rem}
+.ended-lb-title{font-size:12px;font-weight:500;color:var(--tx2);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px}
+/* published leaderboard on home */
+.pub-result{background:var(--sur);border:.5px solid var(--bd);border-radius:var(--rl);padding:.875rem;margin-bottom:1.25rem}
+.pub-hdr{display:flex;align-items:center;gap:8px;margin-bottom:.5rem}
+.pub-title{font-size:14px;font-weight:500}
+.pub-lb-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:.5px solid var(--bd);font-size:12px}
+.pub-lb-row:last-child{border-bottom:none}
+.pub-lb-rank{width:22px;text-align:center;font-size:11px;color:var(--tx3);flex-shrink:0}
+.pub-lb-name{flex:1;font-weight:500}
+.pub-lb-pts{font-weight:600;color:var(--grn)}
+
+/* ── SET END / ROUND END ── */
+.panel{background:var(--sur);border:.5px solid var(--bd);border-radius:var(--rl);padding:1rem;margin-bottom:1rem}
+.panel.set-panel{border-color:var(--grn-bd);background:var(--grn-bg)}
+.panel.round-panel{border-color:var(--amb-bd);background:var(--amb-bg)}
+.panel-title{font-size:16px;font-weight:700;font-family:'Manjari',sans-serif;margin-bottom:.75rem}
+.panel.set-panel .panel-title{color:var(--grn)}
+.panel.round-panel .panel-title{color:var(--amb)}
+.rank-table{width:100%;border-collapse:collapse;font-size:12px}
+.rank-table th{font-size:10px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em;padding:4px 6px;text-align:left;border-bottom:.5px solid var(--bd2)}
+.rank-table td{padding:5px 6px;border-bottom:.5px solid var(--bd)}
+.rank-table tr:last-child td{border-bottom:none}
+.rank-gold{color:#b8860b;font-weight:700}
+.rank-pts{font-weight:600;color:var(--grn)}
+.rank-pts.zero{color:var(--tx3)}
+.rank-elim{color:var(--red);font-size:10px}
+.set-hist-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:.5px solid var(--bd);font-size:12px}
+.set-hist-row:last-child{border-bottom:none}
+.set-hist-num{font-weight:500;color:var(--tx2);min-width:40px}
+.set-hist-winner{flex:1;font-weight:500}
+
+/* ── TRANSFER ── */
+.tbox{background:var(--sur2);border:.5px solid var(--bd);border-radius:var(--rl);padding:.875rem;margin-top:.875rem}
+.trow{display:grid;grid-template-columns:1fr 80px auto;gap:8px;align-items:flex-end;margin-top:8px}
+
+/* ── LEADERBOARD SIDEBAR ── */
+.lb{background:var(--sur);border:.5px solid var(--bd);border-radius:var(--rl);padding:1rem;position:sticky;top:1rem}
+.lbtit{font-size:11px;font-weight:500;color:var(--tx2);letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.lb-subtit{font-size:10px;color:var(--tx3);margin-bottom:10px}
+.lbrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:.5px solid var(--bd)}
+.lbrow:last-child{border-bottom:none}
+.lbrank{font-size:11px;color:var(--tx3);width:16px;text-align:center;flex-shrink:0}
+.lbname{flex:1;font-size:12px;font-weight:500;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbname.out{color:var(--tx3);text-decoration:line-through;font-weight:400}
+.lbpts{font-size:12px;font-weight:600}
+.lbpts.hi{color:var(--grn)}.lbpts.mi{color:var(--amb)}.lbpts.lo{color:var(--red)}.lbpts.gn{color:var(--tx3)}
+.lbbadge{font-size:9px;padding:1px 5px;border-radius:var(--r);background:var(--blu-bg);color:var(--blu);margin-left:3px}
+.lbcrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1.5px solid var(--bd2);margin-bottom:2px}
+.lbfoot{font-size:10px;color:var(--tx3);padding:6px 0 0;text-align:center;border-top:.5px solid var(--bd);margin-top:4px}
+.lbcols{display:grid;grid-template-columns:16px 1fr 26px 26px 38px;gap:4px;align-items:center}
+.lbcols-5{grid-template-columns:16px 1fr 28px 28px 42px}
+.lbcols-6{grid-template-columns:16px 1fr 26px 26px 30px 40px}
+.lbcol-hdr{font-size:9px;color:var(--tx3);letter-spacing:.04em;text-align:right}
+.lbcol-hdr:nth-child(2){text-align:left}
+.lbcol-val{font-size:11px;text-align:right;color:var(--tx2)}
+.lbcol-val:nth-child(2){text-align:left;font-weight:500;color:var(--tx)}
+
+/* ── ROLL HISTORY CHART ── */
+.chart{margin-top:1rem}
+.cbars{display:flex;align-items:flex-end;gap:6px;height:80px;padding:0 4px}
+.ccol{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cbarw{width:100%;flex:1;display:flex;align-items:flex-end;justify-content:center}
+.cbar{width:100%;border-radius:4px 4px 0 0;min-height:2px;transition:height .4s}
+.ccount{font-size:11px;color:var(--tx2);font-weight:500}
+.clabel{font-size:11px;font-family:'Manjari',sans-serif;font-weight:700;color:var(--tx);text-align:center}
+.cemj{font-size:1rem;line-height:1}
+.b1{background:var(--blu)}.b2{background:var(--amb)}.b3{background:var(--tx2)}
+.b4{background:var(--red)}.b5{background:var(--grn)}.b6{background:var(--pur)}
+
+/* ── ROUND LOG ── */
+.rlog{margin-top:1rem}
+.lentry{border:.5px solid var(--bd);border-radius:var(--r);background:var(--sur);margin-bottom:6px;overflow:hidden}
+.lhdr{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--sur2);font-size:12px}
+.lround{font-weight:500;color:var(--tx);min-width:80px}
+.lanim{flex:1;font-weight:700;font-family:'Manjari',sans-serif;font-size:13px;color:var(--tx)}
+.lbtag{font-size:10px;padding:1px 6px;border-radius:var(--r);background:var(--amb);color:#fff;font-weight:500}
+.lbody{padding:6px 10px}
+.lwrow{font-size:12px;color:var(--tx2);padding:2px 0;display:flex;gap:8px}
+.lwname{font-weight:500;color:var(--tx);flex:1}
+.lwpts{font-weight:500;color:var(--grn)}
+.lwpts.bon{color:var(--amb)}
+.lnow{font-size:12px;color:var(--red);padding:2px 0;font-style:italic}
+
+.livind{font-size:11px;color:var(--tx3);margin-top:.875rem;display:flex;align-items:center;justify-content:flex-end;gap:5px}
+.livdot{width:6px;height:6px;border-radius:50%;background:#1D9E75;flex-shrink:0}
+.copy{position:fixed;bottom:10px;right:12px;font-size:11px;color:var(--tx3);pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:2rem;text-align:center;color:#666">Connecting…</p></div>
+<div class="copy">© Vadakkekkara · v2</div>
+
+<script>
+// ── Constants (defaults; overridden by game.betConfig) ────────
+var MIN_BET = 20, MAX_BET = 100, BET_STEP = 20, STARTING = 100;
+
+var ANIMALS = [
+  {id:1,name:'Peacock', ml:'മയിൽ',    emoji:'🦚',cc:'c1',bar:'b1'},
+  {id:2,name:'Tiger',   ml:'കടുവ',    emoji:'🐯',cc:'c2',bar:'b2'},
+  {id:3,name:'Elephant',ml:'ആന',      emoji:'🐘',cc:'c3',bar:'b3'},
+  {id:4,name:'Lion',    ml:'സിംഹം',  emoji:'🦁',cc:'c4',bar:'b4'},
+  {id:5,name:'Camel',   ml:'ഒട്ടകം', emoji:'🐪',cc:'c5',bar:'b5'},
+  {id:6,name:'Cow',     ml:'പശു',     emoji:'🐄',cc:'c6',bar:'b6'}
+];
+var TAGS = {1:'c1',2:'c2',3:'c3',4:'c4',5:'c5',6:'c6'};
+
+// ── State ────────────────────────────────────────────────────
+var S = {
+  screen:'home', homeTab:'player',
+  adminLoggedIn:false, adminUsername:'', adminTournaments:[],
+  adminManaging:null, adminManageState:null,
+  featured:null, publishedResult:null, featuredTimer:null,
+  roomCode:'', playerName:'', isCoord:false, isSpectator:false,
+  game:null, selAnimal:null, selBetAmount:null, customBetAmount:null, myBetPlaced:false,
+  rolling:false, diceRolling:false, diceRollInterval:null
+};
+
+// ── Socket ────────────────────────────────────────────────────
+var socket = io();
+socket.on('connect', function(){
+  if (S.screen==='home') { render(); return; }
+  // Auto-rejoin after reconnect so coordinator/player doesn't have to log back in manually
+  if (S.roomCode && S.screen==='game') {
+    if (S.isCoord && S.coordPassword) {
+      // Coordinator reconnect
+      socket.emit('coordinator_join',{code:S.roomCode, coordPassword:S.coordPassword},function(r){
+        if (r.success){ S.game=r.game; render(); }
+        else { S.screen='home'; S.game=null; render(); alert('Could not rejoin as coordinator: '+r.error); }
+      });
+    } else if (!S.isCoord && !S.isSpectator && S.playerName) {
+      // Player reconnect
+      socket.emit('join_tournament',{code:S.roomCode, name:S.playerName},function(r){
+        if (r.success){ S.game=r.game; S.myBetPlaced=r.betPlaced||false; render(); }
+      });
+    } else if (S.isSpectator) {
+      // Spectator reconnect
+      socket.emit('join_spectator',{code:S.roomCode, name:S.playerName||'Spectator'},function(r){
+        if (r.success){ S.game=r.game; render(); }
+      });
+    }
+  }
+});
+socket.on('connect_error', function(){
+  document.getElementById('app').innerHTML='<p style="padding:2rem;text-align:center;color:red">Cannot connect to server.</p>';
+});
+
+socket.on('game_update', function(game){
+  var prevPhase = S.game ? S.game.phase : null;
+  // Reset bet state any time we enter a fresh betting phase
+  // (covers: new roll within same set, new set, new round)
+  if (game.phase === 'betting' && prevPhase !== 'betting') {
+    S.selAnimal = null; S.myBetPlaced = false; S.selBetAmount = null; S.customBetAmount = null;
+  }
+  S.game = game;
+  // Sync live bet config constants
+  if (game.betConfig) {
+    MIN_BET  = game.betConfig.min;
+    MAX_BET  = game.betConfig.max;
+    BET_STEP = game.betConfig.step;
+    STARTING = game.betConfig.startingBalance || STARTING;
+  }
+  // Stop any dice rolling animation
+  S.diceRolling = false;
+  if (S.diceRollInterval) { clearInterval(S.diceRollInterval); S.diceRollInterval = null; }
+  if (!S.rolling) render();
+});
+
+// Dice rolling event from coordinator — animate on player/spectator screens
+socket.on('dice_rolling', function(){
+  if (S.isCoord || S.screen !== 'game') return;
+  S.diceRolling = true;
+  playDrumRoll(1.4);
+  render();
+  // Rapid dice face changes
+  if (S.diceRollInterval) clearInterval(S.diceRollInterval);
+  S.diceRollInterval = setInterval(function(){
+    if (!S.diceRolling){ clearInterval(S.diceRollInterval); S.diceRollInterval = null; return; }
+    var d = document.getElementById('dice');
+    if (d) d.innerHTML = diceFace(Math.floor(Math.random()*6)+1);
+  }, 90);
+  // Safety fallback — stop after 3s if game_update never fires
+  setTimeout(function(){
+    if (S.diceRolling){ S.diceRolling = false; if(S.diceRollInterval){clearInterval(S.diceRollInterval);S.diceRollInterval=null;} }
+  }, 3000);
+});
+
+socket.on('player_removed', function(data){
+  if (data.playerName === S.playerName && !S.isCoord && !S.isSpectator){
+    S.screen = 'home'; S.game = null; S.roomCode = '';
+    render();
+    alert('You have been removed from the tournament by the admin.');
+  }
+});
+
+socket.on('tournament_ended', function(){
+  // game_update with phase='ended' will re-render; just ensure bet state is cleared
+  S.selAnimal = null; S.myBetPlaced = false; S.selBetAmount = null; S.customBetAmount = null;
+});
+
+// ── Drum roll sound ───────────────────────────────────────────
+function playDrumRoll(durationSec){
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = new AC(), now = ctx.currentTime, sr = ctx.sampleRate;
+    var interval = 0.18, t = now, end = now + durationSec;
+    while (t < end - 0.08) {
+      var bufLen = Math.floor(sr * 0.07);
+      var buf = ctx.createBuffer(1, bufLen, sr);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.32, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      src.connect(gain); gain.connect(ctx.destination); src.start(t);
+      t += interval;
+      interval = Math.max(0.04, interval * 0.87);
+    }
+    // Crash at end
+    var cbuf = ctx.createBuffer(1, Math.floor(sr * 0.35), sr);
+    var cd = cbuf.getChannelData(0);
+    for (var i = 0; i < cd.length; i++) cd[i] = Math.random() * 2 - 1;
+    var csrc = ctx.createBufferSource(); csrc.buffer = cbuf;
+    var cgain = ctx.createGain();
+    cgain.gain.setValueAtTime(0.65, end); cgain.gain.exponentialRampToValueAtTime(0.001, end + 0.35);
+    csrc.connect(cgain); cgain.connect(ctx.destination); csrc.start(end);
+  } catch(e){}
+}
+
+// ── API helpers ───────────────────────────────────────────────
+function apiPost(url, body, cb){
+  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json();}).then(cb).catch(function(e){cb({success:false,error:String(e)});});
+}
+function apiGet(url, cb){
+  fetch(url).then(function(r){return r.json();}).then(cb).catch(function(e){cb({error:String(e)});});
+}
+
+// ── Admin actions ─────────────────────────────────────────────
+function adminLogin(){
+  var u=val('al-user'), p=val('al-pass');
+  if (!u||!p) return alert('Enter username and password');
+  apiPost('/api/admin/login',{username:u,password:p},function(r){
+    if (!r.success) return alert(r.error||'Login failed');
+    S.adminLoggedIn=true; S.adminUsername=r.username;
+    loadAdminTournaments(function(){
+      loadAdminBetConfig(function(){ S.screen='admin'; render(); });
+    });
+  });
+}
+function loadAdminBetConfig(cb){
+  apiGet('/api/admin/bet-config',function(r){
+    if (r.config) S.adminBetConfig=r.config;
+    if (cb) cb();
+  });
+}
+function adminLogout(){
+  apiPost('/api/admin/logout',{},function(){
+    S.adminLoggedIn=false; S.adminUsername=''; S.adminTournaments=[]; S.screen='home'; render();
+  });
+}
+function loadAdminTournaments(cb){
+  apiGet('/api/admin/tournaments',function(r){ S.adminTournaments=r.tournaments||[]; if(cb) cb(); });
+}
+function createTournament(){
+  var name=val('ct-name'), coordName=val('ct-coord'), coordPw=val('ct-pw');
+  if (!name||!coordName||!coordPw) return alert('All fields required');
+  apiPost('/api/admin/tournaments',{name:name,coordName:coordName,coordPassword:coordPw},function(r){
+    if (!r.success) return alert(r.error||'Failed');
+    alert('Tournament created!\n\nCode: ' + r.code + '\nCoordinator: ' + r.coordName + '\n\nShare the code and coordinator password with your host.');
+    loadAdminTournaments(function(){ render(); });
+  });
+}
+function endTournament(code){
+  if (!confirm('End this tournament? Players will see a final leaderboard and no more bets can be placed.')) return;
+  apiPost('/api/admin/tournaments/'+code+'/end',{},function(r){
+    if (!r.success) return alert(r.error);
+    loadAdminTournaments(function(){ render(); });
+  });
+}
+function publishResult(code){
+  apiPost('/api/admin/tournaments/'+code+'/publish-result',{},function(r){
+    if (!r.success) return alert(r.error);
+    alert('Final leaderboard is now shown on the landing page!');
+    loadAdminTournaments(function(){ render(); });
+  });
+}
+function unpublishResult(){
+  apiPost('/api/admin/tournaments/none/unpublish-result',{},function(){
+    loadAdminTournaments(function(){ render(); });
+  });
+}
+function loadPublishedResult(){
+  apiGet('/api/public/published-result', function(r){ S.publishedResult = r.result || null; });
+}
+function featureTournament(code){
+  apiPost('/api/admin/tournaments/'+code+'/feature',{},function(r){
+    if (!r.success) return alert(r.error);
+    loadAdminTournaments(function(){ render(); });
+  });
+}
+function unfeatureTournament(){
+  var featured = S.adminTournaments.find(function(t){ return t.featured; });
+  var code = featured ? featured.code : 'none';
+  apiPost('/api/admin/tournaments/'+code+'/unfeature',{},function(r){
+    loadAdminTournaments(function(){ render(); });
+  });
+}
+function openManage(code){
+  S.adminManaging = (S.adminManaging === code) ? null : code;
+  S.adminManageState = null;
+  if (S.adminManaging) {
+    apiGet('/api/admin/tournaments/'+code+'/state', function(r){
+      S.adminManageState = r.state || null;
+      render();
+    });
+  }
+  render();
+}
+function removePlayer(code, playerName){
+  if (!confirm('Remove '+playerName+' from the tournament?')) return;
+  apiPost('/api/admin/tournaments/'+code+'/remove-player',{playerName:playerName},function(r){
+    if (!r.success) return alert(r.error);
+    openManage(code); // refresh
+  });
+}
+function topUpCoord(code){
+  var el = document.getElementById('topup-amt-'+code);
+  var amt = parseInt(el ? el.value : 0);
+  if (!amt||amt<=0) return alert('Enter a valid amount');
+  apiPost('/api/admin/tournaments/'+code+'/topup-coord',{amount:amt},function(r){
+    if (!r.success) return alert(r.error);
+    alert('Coordinator balance topped up to '+r.newBalance+' pts');
+    openManage(code);
+  });
+}
+function resetCoordPw(code){
+  var el = document.getElementById('coord-newpw-'+code);
+  var pw = el ? el.value.trim() : '';
+  if (!pw) return alert('Enter a new password');
+  if (!confirm('Reset the coordinator password for this tournament?')) return;
+  apiPost('/api/admin/tournaments/'+code+'/reset-coord-pw',{newPassword:pw},function(r){
+    if (!r.success) return alert(r.error);
+    alert('Coordinator password reset successfully.');
+    if (el) el.value='';
+  });
+}
+function adminJoinAsCoord(code){
+  var pw = prompt('Coordinator password for tournament '+code+':');
+  if (!pw) return;
+  socket.emit('coordinator_join',{code:code,coordPassword:pw},function(r){
+    if (!r.success) return alert(r.error);
+    S.roomCode=code; S.playerName=S.adminUsername||'Admin';
+    S.coordPassword=pw;  // stored for auto-rejoin on reconnect
+    S.isCoord=true; S.isSpectator=false; S.game=r.game; S.screen='game'; S.myBetPlaced=false; render();
+  });
+}
+function loadFeatured(){
+  apiGet('/api/public/featured', function(r){
+    S.featured = r.featured || null;
+    var app = document.getElementById('app');
+    if (app && S.screen==='home') render();
+  });
+}
+
+// ── Admin bet-config actions ───────────────────────────────────
+function saveBetConfig(){
+  var mn=parseInt(document.getElementById('bc-min').value)||0;
+  var mx=parseInt(document.getElementById('bc-max').value)||0;
+  var stp=parseInt(document.getElementById('bc-step').value)||0;
+  var sb=parseInt(document.getElementById('bc-start').value)||0;
+  if (!mn||!mx||!stp||!sb) return alert('All fields required');
+  apiPost('/api/admin/bet-config',{min:mn,max:mx,step:stp,startingBalance:sb},function(r){
+    if (!r.success) return alert(r.error);
+    S.adminBetConfig=r.config;
+    MIN_BET=r.config.min; MAX_BET=r.config.max; BET_STEP=r.config.step; STARTING=r.config.startingBalance;
+    alert('Saved! Starting balance: '+r.config.startingBalance+' pts · Bet tiles: '+buildTilePreview(r.config));
+    render();
+  });
+}
+function buildTilePreview(cfg){
+  var out=[];
+  for(var v=cfg.min; v<=cfg.max; v+=cfg.step) out.push(v);
+  return out.join(', ');
+}
+function previewBetTiles(){
+  var mn=parseInt(document.getElementById('bc-min').value)||MIN_BET;
+  var mx=parseInt(document.getElementById('bc-max').value)||MAX_BET;
+  var stp=parseInt(document.getElementById('bc-step').value)||BET_STEP;
+  var prev=document.getElementById('bet-cfg-preview'); if(!prev) return;
+  var html='';
+  for(var v=mn; v<=mx && v<=mn+stp*19; v+=stp)
+    html+='<span class="bet-prev-tile">'+v+'</span>';
+  prev.innerHTML=html;
+}
+
+// ── Game join actions ─────────────────────────────────────────
+function joinAsCoord(){
+  var code=val('coord-code').toUpperCase(), pw=val('coord-pw');
+  if (!code) return alert('Enter the tournament code');
+  if (!pw) return alert('Enter coordinator password');
+  socket.emit('coordinator_join',{code:code,coordPassword:pw},function(r){
+    if (!r.success) return alert(r.error);
+    S.roomCode=r.game.code; S.playerName=r.game.coordName;
+    S.coordPassword=pw;  // stored for auto-rejoin on reconnect
+    S.isCoord=true; S.isSpectator=false; S.game=r.game; S.screen='game'; S.myBetPlaced=false; render();
+  });
+}
+function joinAsPlayer(){
+  var code=val('player-code').toUpperCase(), name=val('player-name');
+  if (!code) return alert('Enter the tournament code');
+  if (!name) return alert('Enter your name');
+  socket.emit('join_tournament',{code:code,name:name.trim()},function(r){
+    if (!r.success) return alert(r.error);
+    S.roomCode=r.game.code; S.playerName=name.trim();
+    S.isCoord=false; S.isSpectator=false; S.game=r.game; S.screen='game'; S.myBetPlaced=r.betPlaced||false; render();
+  });
+}
+function joinAsSpectator(){
+  var code=val('spec-code').toUpperCase(), name=val('spec-name');
+  if (!code) return alert('Enter the tournament code');
+  if (!name) return alert('Enter your name');
+  socket.emit('join_spectator',{code:code,name:name.trim()},function(r){
+    if (!r.success) return alert(r.error);
+    S.roomCode=r.game.code; S.playerName=name.trim();
+    S.isCoord=false; S.isSpectator=true; S.game=r.game; S.screen='game'; S.myBetPlaced=false; render();
+  });
+}
+
+// ── Game actions ──────────────────────────────────────────────
+function selA(id){
+  var g=S.game;
+  if (S.isCoord||S.isSpectator||S.myBetPlaced||!g||g.phase!=='betting') return;
+  if (amOut()) return;
+  S.selAnimal = S.selAnimal===id ? null : id; render();
+}
+function setBonus(id){ socket.emit('set_bonus',{animalId:id},function(r){ if(!r.success) alert(r.error); }); }
+function selBet(amt){
+  S.selBetAmount = (S.selBetAmount===amt) ? null : amt;
+  if (amt !== 'custom') S.customBetAmount = null; // clear custom input when preset chosen
+  render();
+  if (amt === 'custom') { // auto-focus custom input after render
+    setTimeout(function(){ var el=document.getElementById('custom-bet-inp'); if(el) el.focus(); }, 30);
+  }
+}
+function setCustomBet(v){
+  var n = parseInt(v);
+  S.customBetAmount = (!isNaN(n) && n > 0) ? n : null;
+  render();
+}
+function resolvedBetAmt(){
+  if (S.selBetAmount === 'custom') return S.customBetAmount;
+  return S.selBetAmount;
+}
+function placeBet(){
+  if (!S.selAnimal) return alert('Select an animal first');
+  var amt = resolvedBetAmt();
+  if (!amt)         return alert('Select or enter a bet amount');
+  var cfg = (S.game && S.game.betConfig) || {min:MIN_BET, max:MAX_BET};
+  if (amt < cfg.min) return alert('Minimum bet is '+cfg.min+' pts');
+  if (amt > cfg.max) return alert('Maximum bet is '+cfg.max+' pts');
+  socket.emit('place_bet',{animalId:S.selAnimal,amount:amt},function(r){
+    if (!r.success) return alert(r.error);
+    S.myBetPlaced=true; S.selAnimal=null; S.selBetAmount=null; S.customBetAmount=null; render();
+  });
+}
+
+function rollDice(){
+  if (S.rolling||!S.isCoord) return;
+  S.rolling = true;
+  playDrumRoll(1.4);           // coordinator hears drum roll
+  socket.emit('start_rolling'); // broadcast animation to others
+  var dice = document.getElementById('dice');
+  if (dice) dice.classList.add('roll');
+  var t=0, iv=setInterval(function(){
+    if (dice) dice.innerHTML = diceFace(Math.floor(Math.random()*6)+1);
+    t++;
+    if (t > 14){
+      clearInterval(iv);
+      socket.emit('roll_dice',{},function(r){
+        S.rolling = false;
+        if (!r.success){
+          alert(r.error);
+          if (dice){ dice.innerHTML=diceFace('?'); dice.classList.remove('roll'); }
+          render(); return;
+        }
+        if (dice){ dice.innerHTML=diceFace(r.result); dice.classList.remove('roll'); }
+        render(); // ← fixes the double-roll bug
+      });
+    }
+  }, 90);
+}
+
+function newRound(){ socket.emit('new_round',{},function(r){ if(!r.success) alert(r.error); }); }
+function endSet(){
+  if (!confirm('End this set and score it? Players will be ranked by their current balance.')) return;
+  socket.emit('end_set',{},function(r){ if(!r.success) alert(r.error); });
+}
+function startNextSet(){ socket.emit('start_next_set',{},function(r){ if(!r.success) alert(r.error); }); }
+function startNextRound(){
+  S.myBetPlaced=false; S.selBetAmount=null; S.customBetAmount=null;
+  socket.emit('start_next_round',{},function(r){ if(!r.success) alert(r.error); });
+}
+function resetGame(){
+  if (!confirm('Reset current set? All balances return to '+STARTING+' pts.')) return;
+  socket.emit('reset_game',{},function(r){ if(!r.success) alert(r.error); });
+}
+function transferPoints(){
+  var tp=document.getElementById('tp'), ta=document.getElementById('ta');
+  var toPlayer=tp?tp.value:'', amt=parseInt(ta?ta.value:0);
+  if (!toPlayer) return alert('Select a player');
+  if (!amt||amt<=0) return alert('Enter a valid amount');
+  socket.emit('transfer_points',{toPlayer:toPlayer,amount:amt},function(r){
+    if (!r.success) return alert(r.error);
+    if (ta) ta.value='';
+  });
+}
+function quickTransfer(playerName){
+  var amt=parseInt(prompt('Give how many $ to '+playerName+'? (your balance: $'+(S.game?S.game.coordBalance:0)+')'));
+  if (!amt||amt<=0) return;
+  socket.emit('transfer_points',{toPlayer:playerName,amount:amt},function(r){
+    if (!r.success) alert(r.error);
+  });
+}
+function removePlayerInGame(playerName){
+  if (!confirm('Remove '+playerName+' from the game? This cannot be undone.')) return;
+  socket.emit('remove_player',{playerName:playerName},function(r){
+    if (!r.success) alert(r.error);
+  });
+}
+
+function myBalance(){
+  if (!S.game) return 0;
+  if (S.isCoord) return S.game.coordBalance||0;
+  var p=S.game.players[S.playerName]; return p?p.balance:STARTING;
+}
+function amOut(){
+  if (S.isCoord) return false;
+  var p=S.game&&S.game.players[S.playerName];
+  return p&&(!p.active||p.balance<MIN_BET);
+}
+
+// ── Utilities ─────────────────────────────────────────────────
+function val(id){ var el=document.getElementById(id); return el?(el.value||'').trim():''; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function diceFace(num){
+  var f={
+    '?':'<span class="dq">?</span>',
+    1:'<div class="dot d-mm"></div>',
+    2:'<div class="dot d-tr"></div><div class="dot d-bl"></div>',
+    3:'<div class="dot d-tr"></div><div class="dot d-mm"></div><div class="dot d-bl"></div>',
+    4:'<div class="dot d-tl"></div><div class="dot d-tr"></div><div class="dot d-bl"></div><div class="dot d-br"></div>',
+    5:'<div class="dot d-tl"></div><div class="dot d-tr"></div><div class="dot d-mm"></div><div class="dot d-bl"></div><div class="dot d-br"></div>',
+    6:'<div class="dot d-tl"></div><div class="dot d-tr"></div><div class="dot d-ml"></div><div class="dot d-mr"></div><div class="dot d-bl"></div><div class="dot d-br"></div>'
+  };
+  return f[num]||f['?'];
+}
+
+// ── Render dispatcher ─────────────────────────────────────────
+function render(){
+  var app=document.getElementById('app'); if (!app) return;
+  if      (S.screen==='home')  app.innerHTML=homeHTML();
+  else if (S.screen==='admin') {
+    app.innerHTML=adminHTML();
+    // Always fetch fresh config so form values reflect what's actually in the DB
+    if (S.adminLoggedIn && !S._loadingBetCfg) {
+      S._loadingBetCfg=true;
+      loadAdminBetConfig(function(){
+        S._loadingBetCfg=false;
+        // Patch the input values in place (avoids full re-render disrupting focus)
+        var cfg=S.adminBetConfig||{};
+        var el;
+        if ((el=document.getElementById('bc-start'))) el.value=cfg.startingBalance||STARTING;
+        if ((el=document.getElementById('bc-min')))   el.value=cfg.min||MIN_BET;
+        if ((el=document.getElementById('bc-max')))   el.value=cfg.max||MAX_BET;
+        if ((el=document.getElementById('bc-step')))  el.value=cfg.step||BET_STEP;
+      });
+    }
+  }
+  else app.innerHTML=gameHTML();
+}
+
+// ── HOME screen ───────────────────────────────────────────────
+function homeHTML(){
+  var tabs=['player','coordinator','spectator','admin'];
+  var labels=['🐘 Player','🎲 Coordinator','👁 Spectator','⚙️ Admin'];
+  var tabH='';
+  for(var i=0;i<tabs.length;i++)
+    tabH+='<button class="tab'+(S.homeTab===tabs[i]?' act':'')+'" onclick="S.homeTab=\''+tabs[i]+'\';render()">'+labels[i]+'</button>';
+
+  // Published final leaderboard banner
+  var pubH='';
+  if (S.publishedResult){
+    var pr=S.publishedResult, plb=pr.leaderboard||[], plbRows='';
+    for(var i=0;i<Math.min(10,plb.length);i++){
+      var medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+      var pavg=plb[i].avg_per_set||0;
+      plbRows+='<div class="pub-lb-row">'+
+        '<div class="pub-lb-rank">'+(medal||i+1)+'</div>'+
+        '<div class="pub-lb-name">'+esc(plb[i].player_name)+'</div>'+
+        '<div style="font-size:11px;color:var(--ami);font-weight:600;min-width:40px;text-align:right">'+(plb[i].total_points||0)+' pts</div>'+
+        '<div style="font-size:12px;font-weight:600;color:var(--grn);min-width:55px;text-align:right">avg '+pavg+'</div>'+
+      '</div>';
+    }
+    pubH='<div class="pub-result">'+
+      '<div class="pub-hdr"><span style="font-size:18px">🏆</span><span class="pub-title">'+esc(pr.name)+' — Final Standings</span></div>'+
+      (plb.length?plbRows:'<p style="font-size:12px;color:var(--tx3)">No scores recorded yet.</p>')+
+    '</div>';
+  }
+
+  // Live featured tournament banner
+  var featH='';
+  if (S.featured){
+    var f=S.featured, lb=f.leaderboard||[], top3='';
+    for(var i=0;i<Math.min(3,lb.length);i++)
+      top3+='<span class="feat-lbitem">'+(i===0?'🥇':i===1?'🥈':'🥉')+' '+esc(lb[i].player_name)+' avg '+(lb[i].avg_per_set||0)+'</span>';
+    featH='<div class="feat-banner">'+
+      '<div class="feat-hdr"><div class="live-dot"></div><span class="feat-title">🏆 '+esc(f.name)+'</span></div>'+
+      '<p class="feat-meta">Round '+f.round+' · Set '+f.set+'/'+f.setsPerRound+' · '+Object.keys(f.players||{}).length+' players · '+(f.coordOnline?'Coordinator online':'Coordinator offline')+'</p>'+
+      '<div class="feat-lb">'+top3+'</div>'+
+      '<button onclick="S.homeTab=\'spectator\';document.getElementById(\'spec-code\')&&(document.getElementById(\'spec-code\').value=\''+f.code+'\');render()" style="font-size:12px;padding:6px 14px;min-height:36px">Watch live →</button>'+
+    '</div>';
+  }
+
+  var content='';
+  if (S.homeTab==='player'){
+    content='<div class="hcard">'+
+      '<div class="hico">🐘</div><p class="htit">Join as Player</p>'+
+      '<p class="hdsc">Bet on animals and earn tournament points. Every player name must be unique.</p>'+
+      '<hr class="mdiv"/>'+
+      '<div class="fgap"><label>Tournament code</label><input id="player-code" type="text" placeholder="e.g. KD6M or 483920" style="letter-spacing:.1em;text-transform:uppercase"/></div>'+
+      '<div class="fgap"><label>Your name</label><input id="player-name" type="text" placeholder="e.g. Alice"/></div>'+
+      '<button class="pri" onclick="joinAsPlayer()" style="width:100%;margin-top:4px">Join tournament</button>'+
+    '</div>';
+  } else if (S.homeTab==='coordinator'){
+    content='<div class="hcard">'+
+      '<div class="hico">🎲</div><p class="htit">Join as Coordinator</p>'+
+      '<p class="hdsc">Control the dice and manage the game. Use the code and password from the admin.</p>'+
+      '<hr class="mdiv"/>'+
+      '<div class="fgap"><label>Tournament code</label><input id="coord-code" type="text" placeholder="e.g. KD6M or 483920" style="letter-spacing:.1em;text-transform:uppercase"/></div>'+
+      '<div class="fgap"><label>Coordinator password</label><input id="coord-pw" type="password" placeholder="Password"/></div>'+
+      '<button class="pri" onclick="joinAsCoord()" style="width:100%;margin-top:4px">Join as coordinator</button>'+
+    '</div>';
+  } else if (S.homeTab==='spectator'){
+    content='<div class="hcard">'+
+      '<div class="hico">👁</div><p class="htit">Watch as Spectator</p>'+
+      '<p class="hdsc">See all bets, rolls, and the leaderboard in real-time. No betting.</p>'+
+      '<hr class="mdiv"/>'+
+      '<div class="fgap"><label>Tournament code</label><input id="spec-code" type="text" placeholder="e.g. KD6M or 483920" style="letter-spacing:.1em;text-transform:uppercase"/></div>'+
+      '<div class="fgap"><label>Your name</label><input id="spec-name" type="text" placeholder="e.g. Watcher"/></div>'+
+      '<button onclick="joinAsSpectator()" style="width:100%;margin-top:4px">Watch tournament 👁</button>'+
+    '</div>';
+  } else {
+    content = !S.adminLoggedIn
+      ? '<div class="hcard"><div class="hico">⚙️</div><p class="htit">Admin Login</p><p class="hdsc">Create and manage tournaments</p><hr class="mdiv"/>'+
+        '<div class="fgap"><label>Username</label><input id="al-user" type="text" placeholder="admin"/></div>'+
+        '<div class="fgap"><label>Password</label><input id="al-pass" type="password" placeholder="Password"/></div>'+
+        '<button class="pri" onclick="adminLogin()" style="width:100%;margin-top:4px">Login</button></div>'
+      : '<div class="hcard"><p style="font-size:13px;margin-bottom:8px">Logged in as <strong>'+esc(S.adminUsername)+'</strong></p>'+
+        '<button class="pri" onclick="S.screen=\'admin\';render()" style="width:100%;margin-bottom:6px">Open dashboard →</button>'+
+        '<button onclick="adminLogout()" style="width:100%">Logout</button></div>';
+  }
+
+  return '<div class="home-wrap">'+
+    '<h1 style="text-align:center;padding-top:.5rem">🎲 Animal Betting</h1>'+
+    '<p class="sub" style="text-align:center">Tournament Mode · Real-time multiplayer</p>'+
+    pubH+featH+
+    '<div class="tabs">'+tabH+'</div>'+
+    content+
+    '<p class="inote">Join using the tournament code shared by your admin.</p>'+
+  '</div>';
+}
+
+// ── ADMIN DASHBOARD ───────────────────────────────────────────
+function adminHTML(){
+  // Check which code is featured
+  var featuredCode = null;
+  apiGet('/api/public/featured', function(r){ if(r.featured) featuredCode = r.featured.code; });
+
+  var trows='';
+  if (!S.adminTournaments.length){
+    trows='<p class="empty" style="padding:.75rem 0">No tournaments yet.</p>';
+  } else {
+    for(var i=0;i<S.adminTournaments.length;i++){
+      var t=S.adminTournaments[i];
+      var isManaging = S.adminManaging===t.code;
+      var mgmtPanel = '';
+      if (isManaging){
+        mgmtPanel = '<div class="mgmt-panel">';
+        if (!S.adminManageState){
+          mgmtPanel += '<p style="font-size:12px;color:var(--tx3)">Loading…</p>';
+        } else {
+          var ms = S.adminManageState;
+          // Coordinator balance + top up + password reset
+          mgmtPanel += '<div class="mgmt-section">'+
+            '<p class="sh" style="margin-bottom:6px">Coordinator: <strong>'+esc(ms.coordName||'—')+'</strong> '+(ms.coordOnline?' 🟢':' 🔴 offline')+'</p>'+
+            '<p style="font-size:11px;color:var(--tx3);margin-bottom:8px">Balance: $'+ms.coordBalance+'</p>'+
+            '<div class="topup-row">'+
+              '<div><label>Top up balance</label><input type="number" id="topup-amt-'+t.code+'" placeholder="e.g. 5000" min="1"/></div>'+
+              '<div><button class="grn" onclick="topUpCoord(\''+t.code+'\')" style="margin-top:20px">Add pts</button></div>'+
+            '</div>'+
+            '<div class="topup-row" style="margin-top:8px">'+
+              '<div><label>Reset coordinator password</label><input type="password" id="coord-newpw-'+t.code+'" placeholder="New password"/></div>'+
+              '<div><button class="amb" onclick="resetCoordPw(\''+t.code+'\')" style="margin-top:20px">Reset</button></div>'+
+            '</div>'+
+          '</div><hr class="divider" style="margin:.5rem 0"/>';
+          // Players
+          var playerNames = Object.keys(ms.players||{});
+          if (playerNames.length===0){
+            mgmtPanel += '<p style="font-size:12px;color:var(--tx3)">No players yet.</p>';
+          } else {
+            mgmtPanel += '<p class="sh" style="margin-bottom:6px">Players ('+playerNames.length+')</p>';
+            for(var j=0;j<playerNames.length;j++){
+              var pn=playerNames[j], pp=ms.players[pn];
+              mgmtPanel += '<div class="player-row">'+
+                '<span class="player-name">'+esc(pn)+'</span>'+
+                '<span class="player-bal">$'+pp.balance+' '+(pp.active?'':'· out')+'</span>'+
+                '<button class="red sm" onclick="removePlayer(\''+t.code+'\',\''+esc(pn)+'\')">Remove</button>'+
+              '</div>';
+            }
+          }
+          mgmtPanel += '<div style="margin-top:8px"><button onclick="openManage(\''+t.code+'\')" style="font-size:11px;padding:4px 10px;min-height:30px">Close ✕</button></div>';
+        }
+        mgmtPanel += '</div>';
+      }
+
+      var isEnded = (t.status === 'ended');
+      var statusBadge = isEnded
+        ? '<span class="tstatus" style="background:var(--red-bg);color:var(--red)">Ended</span>'
+        : '<span class="tstatus">Active</span>';
+      var actionBtns = isEnded
+        ? '<button class="sm grn" onclick="publishResult(\''+t.code+'\')" title="Show final leaderboard on landing page">🏆 Publish result</button>'+
+          '<button class="sm" onclick="unpublishResult()">Clear published</button>'
+        : '<button class="sm" onclick="adminJoinAsCoord(\''+t.code+'\')">Join as coordinator</button>'+
+          '<button class="sm '+(isManaging?'pri':'')+'" onclick="openManage(\''+t.code+'\')">'+(isManaging?'Close ✕':'Manage 🔧')+'</button>'+
+          '<button class="sm amb" onclick="featureTournament(\''+t.code+'\')" title="Show on landing page">📺 Feature</button>'+
+          '<button class="sm red" onclick="endTournament(\''+t.code+'\')" title="End this tournament">🏁 End</button>';
+
+      trows += '<div class="tcard">'+
+        '<div class="tcard-hdr">'+
+          '<div class="tcode">'+esc(t.code)+'</div>'+
+          '<div style="flex:1"><p class="tname">'+esc(t.name)+'</p><p class="tcoord">Coord: '+esc(t.coord_name)+'</p></div>'+
+          statusBadge+
+        '</div>'+
+        '<div class="tbtns">'+
+          '<button class="sm" onclick="navigator.clipboard.writeText(\''+esc(t.code)+'\')">Copy code 📋</button>'+
+          actionBtns+
+        '</div>'+
+        mgmtPanel+
+      '</div>';
+    }
+  }
+
+  return '<div class="dash-wrap">'+
+    '<div class="admin-hdr">'+
+      '<div><h1>Dashboard</h1><p class="sub" style="margin:0">Logged in as <strong>'+esc(S.adminUsername)+'</strong></p></div>'+
+      '<div style="display:flex;gap:8px">'+
+        '<button onclick="loadAdminTournaments(function(){render()})">Refresh 🔄</button>'+
+        '<button onclick="apiPost(\'/api/admin/tournaments/none/unfeature\',{},function(){loadAdminTournaments(function(){render()})})">Clear featured</button>'+
+        '<button class="red" onclick="adminLogout()">Logout</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="create-form">'+
+      '<p class="sh" style="margin-bottom:10px">Create new tournament</p>'+
+      '<div class="form-grid">'+
+        '<div class="fgap"><label>Tournament name</label><input id="ct-name" type="text" placeholder="e.g. Family Game Night"/></div>'+
+        '<div class="fgap"><label>Coordinator name</label><input id="ct-coord" type="text" placeholder="e.g. Uncle Joe"/></div>'+
+      '</div>'+
+      '<div class="form-grid">'+
+        '<div class="fgap"><label>Coordinator password</label><input id="ct-pw" type="password" placeholder="Password for the host"/></div>'+
+        '<div class="fgap" style="display:flex;align-items:flex-end"><button class="pri" onclick="createTournament()" style="width:100%">Create</button></div>'+
+      '</div>'+
+      '<p style="font-size:11px;color:var(--tx3);margin-top:4px">After creating, share the code and coordinator password with your host.</p>'+
+    '</div>'+
+
+    // ── Bet & balance config panel ──
+    (function(){
+      var cfg=S.adminBetConfig||{min:MIN_BET,max:MAX_BET,step:BET_STEP,startingBalance:STARTING};
+      var previewH='';
+      for(var v=cfg.min;v<=cfg.max;v+=cfg.step) previewH+='<span class="bet-prev-tile">'+v+'</span>';
+      return '<div class="bet-cfg">'+
+        '<p class="sh" style="margin-bottom:10px">⚙️ Bet &amp; balance configuration</p>'+
+        '<p style="font-size:12px;color:var(--tx2);margin-bottom:10px">Changes apply instantly to all active games. Player balance only resets at the start of each new round.</p>'+
+        '<div class="form-grid" style="margin-bottom:8px">'+
+          '<div><label>Starting balance per round</label>'+
+            '<input id="bc-start" type="number" value="'+cfg.startingBalance+'" min="1" placeholder="100"/>'+
+          '</div>'+
+          '<div style="display:flex;align-items:flex-end">'+
+            '<p style="font-size:11px;color:var(--tx3);padding-bottom:10px">Each player starts every round with this many pts. Carries through all sets in the round.</p>'+
+          '</div>'+
+        '</div>'+
+        '<hr class="divider" style="margin:.5rem 0"/>'+
+        '<p style="font-size:11px;font-weight:500;color:var(--tx2);margin-bottom:8px">Bet amount tiles</p>'+
+        '<div class="bet-cfg-grid">'+
+          '<div><label>Min bet</label><input id="bc-min" type="number" value="'+cfg.min+'" min="1" placeholder="20" oninput="previewBetTiles()"/></div>'+
+          '<div><label>Max bet</label><input id="bc-max" type="number" value="'+cfg.max+'" min="1" placeholder="100" oninput="previewBetTiles()"/></div>'+
+          '<div><label>Step (increment)</label><input id="bc-step" type="number" value="'+cfg.step+'" min="1" placeholder="20" oninput="previewBetTiles()"/></div>'+
+          '<div><button class="grn" onclick="saveBetConfig()" style="margin-top:20px">Save all</button></div>'+
+        '</div>'+
+        '<p style="font-size:11px;color:var(--tx2);margin-top:8px;margin-bottom:6px">Preview tiles:</p>'+
+        '<div class="bet-preview" id="bet-cfg-preview">'+previewH+'</div>'+
+      '</div>';
+    }())+
+
+    '<p class="sh">Tournaments ('+S.adminTournaments.length+')</p>'+
+    trows+
+    '<button onclick="S.screen=\'home\';render()" style="margin-top:12px;font-size:12px">← Back to home</button>'+
+  '</div>';
+}
+
+// ── GAME screen ───────────────────────────────────────────────
+function gameHTML(){
+  var g=S.game;
+  if (!g) return '<p class="sub" style="padding-top:2rem;text-align:center">Loading…</p>';
+
+  // ── Tournament Ended screen ──
+  if (g.phase==='ended' || g.tournamentStatus==='ended'){
+    var lb=g.leaderboard||[], lbRows='';
+    for(var i=0;i<lb.length;i++){
+      var medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+      var me=lb[i].player_name===S.playerName&&!S.isCoord;
+      var avg=lb[i].avg_per_set||0;
+      var avgColor=avg>=20?'var(--grn)':avg>=10?'var(--ami)':'var(--tx2)';
+      lbRows+='<tr>'+
+        '<td style="padding:5px 6px"><span class="'+(i<3?'rank-gold':'')+'">'+( medal||i+1)+'</span></td>'+
+        '<td style="padding:5px 6px;font-weight:500">'+esc(lb[i].player_name)+(me?'<span class="medot"></span>':'')+'</td>'+
+        '<td style="padding:5px 6px;text-align:right;color:var(--tx3)">'+lb[i].rounds_played+'</td>'+
+        '<td style="padding:5px 6px;text-align:right;color:var(--tx3)">'+lb[i].sets_played+'</td>'+
+        '<td style="padding:5px 6px;text-align:right;font-weight:600;color:var(--ami)">'+(lb[i].total_points||0)+'</td>'+
+        '<td style="padding:5px 6px;text-align:right;font-weight:600;color:'+avgColor+'">'+avg+'</td>'+
+      '</tr>';
+    }
+    var endedActions = S.isCoord
+      ? '<button class="pri" onclick="S.screen=\'admin\';render()" style="margin-top:.75rem">← Admin dashboard</button>'
+      : '<button onclick="S.screen=\'home\';S.game=null;S.roomCode=\'\';render()" style="margin-top:.75rem">← Back to home</button>';
+    return '<div style="max-width:600px;margin:2rem auto 0">'+
+      '<div class="ended-banner">'+
+        '<span class="ended-trophy">🏆</span>'+
+        '<p class="ended-title">Tournament Complete!</p>'+
+        '<p class="ended-sub">'+esc(g.name)+' · Final standings</p>'+
+      '</div>'+
+      '<div class="ended-lb">'+
+        '<p class="ended-lb-title">Final Leaderboard</p>'+
+        (lb.length
+          ? '<table class="rank-table" style="width:100%"><thead><tr><th>Rank</th><th>Player</th><th style="text-align:right">Rnds</th><th style="text-align:right">Sets</th><th style="text-align:right">Pts</th><th style="text-align:right">Avg/Set</th></tr></thead><tbody>'+lbRows+'</tbody></table>'
+          : '<p style="font-size:13px;color:var(--tx3)">No scores recorded.</p>')+
+        endedActions+
+      '</div>'+
+    '</div>';
+  }
+
+  var winA=null; for(var i=0;i<ANIMALS.length;i++){ if(ANIMALS[i].id===g.lastRoll){winA=ANIMALS[i];break;} }
+  var bonA=null; for(var i=0;i<ANIMALS.length;i++){ if(ANIMALS[i].id===g.bonusAnimal){bonA=ANIMALS[i];break;} }
+
+  var bal    = myBalance();
+  var out    = amOut();
+  var isBonus= g.lastRoll!==null && g.bonusAnimal!==null && g.lastRoll===g.bonusAnimal;
+  var winCount= g.phase==='result' ? g.bets.filter(function(b){return b.aid===g.lastRoll;}).length : 0;
+
+  // ── Offline bar ──
+  var offlineBar = (!g.coordOnline&&!S.isCoord)
+    ? '<div class="offline-bar">⚠️ Coordinator offline — game paused</div>' : '';
+
+  // ── Set progress ──
+  var pips='';
+  for(var i=1;i<=g.setsPerRound;i++){
+    if (i>1) pips+='<div class="set-pip-line'+(i<=g.set?' done':'')+'"></div>';
+    var cls='set-pip'+(i<g.set?' done':i===g.set?' curr':'');
+    pips+='<div class="'+cls+'">'+(i<g.set?'✓':i)+'</div>';
+  }
+  var setInfo={betting:'Betting open',result:'Results',set_end:'Set '+g.set+' scored',round_end:'Round '+g.round+' complete!'}[g.phase]||'';
+  var setProg='<div class="set-prog">'+pips+'<span class="set-info">'+setInfo+'</span></div>';
+
+  // ── Animal cards ──
+  var cards='';
+  for(var i=0;i<ANIMALS.length;i++){
+    var an=ANIMALS[i];
+    var ab=g.bets.filter(function(b){return b.aid===an.id;});
+    var at=ab.reduce(function(s,b){return s+b.amount;},0);
+    var isThisBonus=g.bonusAnimal===an.id;
+    var inBet=g.phase==='betting';
+    var cls='card';
+    var canTap=false;
+    if (S.isCoord&&inBet){cls+=' tap';canTap=true;}
+    if (!S.isCoord&&!S.isSpectator&&!out&&inBet&&!S.myBetPlaced){cls+=' tap';canTap=true;}
+    if (canTap&&!S.isCoord&&an.id===S.selAnimal) cls+=' sel';
+    if (isThisBonus&&inBet) cls+=' bsel';
+    if (g.phase==='result'){ if(an.id===g.lastRoll) cls+=isBonus?' bwin':' win'; else cls+=' lose'; }
+    var onclick=canTap ? (S.isCoord?'onclick="setBonus('+an.id+')"':'onclick="selA('+an.id+')"') : '';
+    cards+='<div class="'+cls+'" '+onclick+'>'+
+      (isThisBonus&&inBet?'<span class="bcrown">⭐</span><span class="bbadge">6×</span>':'')+
+      '<span class="cemoji">'+an.emoji+'</span>'+
+      '<div class="cnum '+an.cc+'">'+an.id+'</div>'+
+      '<span class="cml">'+an.ml+'</span>'+
+      '<span class="cen">'+an.name+'</span>'+
+      '<div class="cbets">'+(ab.length?ab.length+' bet'+(ab.length>1?'s':'')+' · '+at:'')+'</div>'+
+    '</div>';
+  }
+
+  // ── Bonus hint (players) ──
+  var bonusHint='';
+  if (!S.isCoord&&g.bonusAnimal&&bonA&&g.phase==='betting')
+    bonusHint='<div style="background:var(--amb-bg);border:.5px solid var(--amb-bd);border-radius:var(--r);padding:7px 10px;margin-bottom:.75rem;font-size:13px;color:var(--amb)">⭐ <strong>Bonus!</strong> Coordinator picked '+bonA.emoji+' '+bonA.ml+' — wins pay <strong>6×</strong></div>';
+
+  // ── Bonus section (coordinator) ──
+  var bonusSec='';
+  if (S.isCoord&&g.phase==='betting'){
+    var btiles='';
+    for(var i=0;i<ANIMALS.length;i++){
+      var an=ANIMALS[i];
+      btiles+='<div class="btile'+(g.bonusAnimal===an.id?' on':'')+'" onclick="setBonus('+an.id+')">'+
+        '<span class="btemoji">'+an.emoji+'</span><span class="btml">'+an.ml+'</span><span class="btnum">'+an.id+'</span></div>';
+    }
+    bonusSec='<div class="bsec">'+
+      '<p class="sh" style="color:var(--amb);margin-bottom:4px">⭐ Bonus animal (optional)</p>'+
+      '<p style="font-size:12px;color:var(--amb);margin-bottom:6px">If this animal rolls, winners get <strong>6×</strong>. Tap again to clear.</p>'+
+      '<div class="bsgrid">'+btiles+'</div>'+
+      '<p style="font-size:12px;color:var(--amb);opacity:.8;margin-top:6px">'+(g.bonusAnimal&&bonA?'Selected: '+bonA.emoji+' '+bonA.ml:'None selected')+'</p>'+
+    '</div>';
+  }
+
+  // ── Bet form ──
+  var betForm='';
+  if (S.isSpectator){
+    betForm='<div class="betform"><p class="betsel" style="margin:0">👁 Watching as spectator</p></div>';
+  } else if (!S.isCoord){
+    if (out){
+      betForm='<div class="outbann">Balance below '+MIN_BET+' pts — you\'re out for this round</div>';
+    } else if (g.phase==='betting'&&!S.myBetPlaced){
+      var selAn=null; for(var i=0;i<ANIMALS.length;i++){if(ANIMALS[i].id===S.selAnimal){selAn=ANIMALS[i];break;}}
+      // Build bet amount tiles from config
+      var cfg=g.betConfig||{min:MIN_BET,max:MAX_BET,step:BET_STEP};
+      var tiles='';
+      for(var tv=cfg.min; tv<=cfg.max; tv+=cfg.step){
+        var tooMuch=(tv>bal);
+        var tSel=(S.selBetAmount===tv);
+        tiles+='<button class="bet-tile'+(tSel?' sel':'')+(tooMuch?' dis':'')+'" '+(tooMuch?'disabled':'')+' onclick="selBet('+tv+')">'+tv+'</button>';
+      }
+      // Custom amount tile
+      var isCustom=(S.selBetAmount==='custom');
+      tiles+='<button class="bet-tile custom'+(isCustom?' sel':'')+'" onclick="selBet(\'custom\')" title="Enter custom amount">✏️</button>';
+      // Custom input row (only visible when custom tile is selected)
+      var customRow='';
+      if (isCustom){
+        var custVal=S.customBetAmount||'';
+        customRow='<div class="bet-custom-wrap">'+
+          '<input id="custom-bet-inp" type="number" min="'+cfg.min+'" max="'+Math.min(cfg.max,bal)+'" placeholder="Enter amount" value="'+custVal+'" '+
+            'oninput="setCustomBet(this.value)" style="font-size:16px"/>'+
+        '</div>'+
+        '<p class="bet-custom-hint">'+cfg.min+' – '+Math.min(cfg.max,bal)+' pts</p>';
+      }
+      // Resolved amount for button label
+      var dispAmt = isCustom ? (S.customBetAmount||null) : S.selBetAmount;
+      var canPlace = !!(S.selAnimal && dispAmt && dispAmt>=cfg.min && dispAmt<=Math.min(cfg.max,bal));
+      betForm='<div class="betform">'+
+        '<p class="betsel">'+(selAn?'Betting on: <strong>'+selAn.emoji+' '+selAn.ml+' ('+selAn.id+')</strong>':'① Select an animal above')+'</p>'+
+        '<label style="margin-bottom:5px">② Choose bet amount <span style="color:var(--tx3);font-size:11px">(balance: '+bal+' pts)</span></label>'+
+        '<div class="bet-tiles">'+tiles+'</div>'+
+        customRow+
+        '<button class="pri" onclick="placeBet()" style="width:100%;margin-top:6px" '+(canPlace?'':'disabled')+'>'+
+          (canPlace?'Place bet — '+dispAmt+' pts':'Select animal &amp; amount above')+
+        '</button>'+
+      '</div>';
+    } else if (g.phase==='betting'&&S.myBetPlaced){
+      betForm='<div class="betform"><p class="betsel" style="margin:0">✅ Bet placed! Waiting for coordinator to roll…</p></div>';
+    }
+  }
+
+  // ── Bets list ──
+  var betsHTML='';
+  if (g.bets.length===0){
+    betsHTML='<p class="empty">No bets yet this round</p>';
+  } else {
+    for(var i=0;i<g.bets.length;i++){
+      var b=g.bets[i];
+      var an=null; for(var j=0;j<ANIMALS.length;j++){if(ANIMALS[j].id===b.aid){an=ANIMALS[j];break;}}
+      var cls='bitem',pay='';
+      if (g.phase==='result'){
+        if (b.aid===g.lastRoll){
+          var mult=isBonus?6:3,net=b.amount*(mult-1);
+          cls+=isBonus?' bwi':' wi';
+          pay='<span class="'+(isBonus?'bpay':'wpay')+'">+$'+net+' ('+mult+'×)'+(isBonus?' ⭐':'')+'</span>';
+        } else { cls+=' lo'; }
+      }
+      var me=b.player===S.playerName&&!S.isCoord;
+      betsHTML+='<div class="'+cls+'">'+
+        '<div class="btag '+TAGS[b.aid]+'">'+an.emoji+' '+an.ml+'</div>'+
+        '<span class="bpname">'+esc(b.player)+(me?'<span class="medot"></span>':'')+'</span>'+
+        '<span class="bamt">'+b.amount+'</span>'+pay+'</div>';
+    }
+  }
+
+  // ── Winner announcement ──
+  var ann='';
+  if (g.phase==='result'&&winA){
+    if (winCount>0){
+      ann='<div class="wann'+(isBonus?' bon':'')+'">'+
+        '<span class="wemoji">'+winA.emoji+'</span>'+
+        '<p class="wlabel">'+(isBonus?'⭐ Bonus winner!':'Winner this roll')+'</p>'+
+        '<p class="wname">'+winA.ml+'</p>'+
+        '<p class="wsub">'+winA.name+' · dice '+g.lastRoll+' · '+winCount+' winner'+(winCount!==1?'s':'')+' · '+(isBonus?'6×':'3×')+' payout</p>'+
+        (isBonus?'<span class="bonhit">⭐ Bonus hit! 6× payout</span>':'')+
+      '</div>';
+    } else {
+      ann='<div class="wann none"><span class="wemoji">'+winA.emoji+'</span>'+
+        '<p class="wlabel">No bets on this animal</p>'+
+        '<p class="wname">'+winA.ml+'</p>'+
+        '<p class="wsub">'+winA.name+' · dice '+g.lastRoll+' · coordinator takes all bets</p></div>';
+    }
+  }
+
+  // ── Dice area ──
+  // Determine dice display state
+  var showRolling = S.diceRolling && !S.isCoord; // other clients see rolling state
+  var diceContent = showRolling
+    ? diceFace(Math.floor(Math.random()*6)+1)
+    : diceFace(g.phase==='betting' ? '?' : (g.lastRoll||'?'));
+  var diceCls = 'dice'+(showRolling?' roll rolling':(S.isCoord&&S.rolling?' roll':''));
+
+  var diceArea='';
+  if (S.isCoord){
+    if (g.phase==='betting'){
+      diceArea='<div class="drow">'+
+        '<div class="'+diceCls+'" id="dice">'+diceFace('?')+'</div>'+
+        '<div><p class="sh" style="margin-bottom:6px">Roll when ready ('+g.bets.length+' bet'+(g.bets.length!==1?'s':'')+')</p>'+
+        '<button class="pri" onclick="rollDice()" '+(S.rolling?'disabled':'')+'>Roll dice 🎲</button></div>'+
+      '</div>';
+    } else if (g.phase==='result'){
+      diceArea='<div class="drow">'+
+        '<div class="dice">'+diceFace(g.lastRoll)+'</div>'+
+        '<div class="dbtns">'+
+          '<button onclick="newRound()">Continue set</button>'+
+          '<button class="grn" onclick="endSet()">End Set '+g.set+' →</button>'+
+          '<button class="red" onclick="resetGame()">Reset</button>'+
+        '</div>'+
+      '</div>';
+    } else {
+      diceArea='<div class="drow"><div class="dice">'+diceFace(g.lastRoll||'?')+'</div>'+
+        '<p style="font-size:12px;color:var(--tx2)">See panel below</p></div>';
+    }
+  } else {
+    // Players / spectators
+    var dMsg = showRolling
+      ? '<span class="rolling-label">🎲 Rolling…</span>'
+      : g.phase==='betting' ? '<p style="font-size:13px;color:var(--tx2);font-style:italic">Waiting for coordinator to roll…</p>'
+      : '<p style="font-size:13px;color:var(--tx2);font-style:italic">Waiting for next action…</p>';
+    diceArea='<div class="drow">'+
+      '<div class="'+diceCls+'" id="dice">'+diceContent+'</div>'+
+      dMsg+
+    '</div>';
+  }
+
+  // ── Result banner (player) ──
+  var banner='';
+  if (g.phase==='result'&&!S.isCoord&&!S.isSpectator){
+    var myBet=null; for(var i=0;i<g.bets.length;i++){if(g.bets[i].player===S.playerName){myBet=g.bets[i];break;}}
+    if (myBet){
+      if (myBet.aid===g.lastRoll){
+        var mult=isBonus?6:3, net=myBet.amount*(mult-1);
+        banner='<div class="res '+(isBonus?'bwin':'win')+'">'+(isBonus?'⭐ Bonus win!':'🎉 You won')+' <strong>+$'+net+' ('+mult+'×)</strong>. Balance: <strong>'+bal+'</strong></div>';
+      } else {
+        banner='<div class="res lose">You lost <strong>'+myBet.amount+' pts</strong>. Balance: <strong>'+bal+'</strong>'+(bal<MIN_BET?' — Out for this round!':'')+'</div>';
+      }
+    } else if (!out){
+      banner='<div class="res neut">You didn\'t place a bet this roll.</div>';
+    }
+  }
+
+  // ── Set end / round end panel ──
+  var setPanel='';
+  if ((g.phase==='set_end'||g.phase==='round_end')&&(g.setEndResults||g.roundEndResults)){
+    var results=g.setEndResults||g.roundEndResults, isRoundEnd=g.phase==='round_end';
+    // Win reason banner for round end
+    var winBanner='';
+    var rrows='<tr><th>Rank</th><th>Player</th><th>Balance</th><th>Status</th></tr>';
+    for(var i=0;i<results.length;i++){
+      var r=results[i], rankDisp=r.rank===1?'🥇':r.rank===2?'🥈':r.rank===3?'🥉':r.rank;
+      rrows+='<tr>'+
+        '<td><span class="'+(r.rank<=3?'rank-gold':'')+'">'+rankDisp+'</span></td>'+
+        '<td>'+esc(r.playerName)+(r.playerName===S.playerName&&!S.isCoord?'<span class="medot"></span>':'')+'</td>'+
+        '<td>'+(r.eliminated?'<span class="rank-elim">eliminated</span>':'$'+r.finalBalance)+'</td>'+
+        '<td style="font-size:11px;color:var(--tx3)">'+(r.eliminated?'out':'active')+'</td>'+
+      '</tr>';
+    }
+    var panelBtns='';
+    if (S.isCoord){
+      panelBtns=isRoundEnd
+        ?'<button class="pri" onclick="startNextRound()" style="margin-top:.75rem">Start Round '+(g.round+1)+' →</button>'
+        :'<button class="pri" onclick="startNextSet()" style="margin-top:.75rem">Start Set '+(g.set+1)+' →</button>';
+    } else {
+      panelBtns=isRoundEnd
+        ?'<p style="font-size:12px;color:var(--amb);margin-top:.75rem;font-style:italic">Waiting for next round…</p>'
+        :'<p style="font-size:12px;color:var(--grn);margin-top:.75rem;font-style:italic">Waiting for Set '+(g.set+1)+'…</p>';
+    }
+    var histH='';
+    if (isRoundEnd&&g.setLog&&g.setLog.length>0){
+      histH='<div style="margin-top:.75rem"><p class="sh" style="margin-bottom:4px">Round summary</p>';
+      for(var i=0;i<g.setLog.length;i++){
+        var sl=g.setLog[i],sw=sl.results&&sl.results[0]?sl.results[0].playerName:'—';
+        histH+='<div class="set-hist-row"><span class="set-hist-num">Set '+sl.set+'</span><span class="set-hist-winner">🥇 '+esc(sw)+'</span><span style="font-size:11px;color:var(--tx3)">highest balance</span></div>';
+      }
+      histH+='</div>';
+    }
+    setPanel='<div class="panel '+(isRoundEnd?'round-panel':'set-panel')+'">'+
+      '<p class="panel-title">'+(isRoundEnd?'🎊 Round '+g.round+' Complete!':'✅ Set '+g.set+' Results')+'</p>'+
+      winBanner+
+      '<table class="rank-table">'+rrows+'</table>'+histH+panelBtns+'</div>';
+  }
+
+  // ── Coordinator player-management panel ──
+  var transferUI='';
+  if (S.isCoord){
+    var allPl=Object.keys(g.players);
+    if (allPl.length>0){
+      // Per-player rows: show balance, status, revive (transfer) and remove buttons
+      var plRows='';
+      var sorted=allPl.slice().sort(function(a,b){return g.players[b].balance-g.players[a].balance;});
+      for(var i=0;i<sorted.length;i++){
+        var pn=sorted[i], pp=g.players[pn];
+        var isElim=!pp.active||pp.balance<(g.betConfig&&g.betConfig.min||20);
+        var statusBadge=isElim
+          ? '<span style="font-size:10px;background:var(--red,#c44);color:#fff;border-radius:4px;padding:1px 5px">out</span>'
+          : '<span style="font-size:10px;background:var(--grn);color:#000;border-radius:4px;padding:1px 5px">active</span>';
+        plRows+='<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:.5px solid var(--bd)">'+
+          '<span style="flex:1;font-size:12px;font-weight:500">'+esc(pn)+'</span>'+
+          statusBadge+
+          '<span style="font-size:12px;color:var(--tx2);min-width:36px;text-align:right">$'+pp.balance+'</span>'+
+          '<button style="font-size:11px;padding:2px 7px;min-height:0" onclick="quickTransfer(\''+esc(pn)+'\')" title="Give points / revive">+pts</button>'+
+          '<button class="red" style="font-size:11px;padding:2px 7px;min-height:0" onclick="removePlayerInGame(\''+esc(pn)+'\')" title="Remove from game">✕</button>'+
+        '</div>';
+      }
+      // Manual transfer row
+      var opts='<option value="">Pick player…</option>'+allPl.map(function(n){
+        var pp2=g.players[n];
+        return '<option value="'+esc(n)+'">'+esc(n)+((!pp2.active||pp2.balance<(g.betConfig&&g.betConfig.min||20))?' (out)':'')+' — $'+pp2.balance+'</option>';
+      }).join('');
+      transferUI='<div class="tbox">'+
+        '<p class="sh" style="margin-bottom:6px">👥 Player management</p>'+
+        plRows+
+        '<hr class="divider" style="margin:.5rem 0"/>'+
+        '<p style="font-size:11px;font-weight:500;color:var(--tx2);margin-bottom:6px">Transfer points (revive / reward)</p>'+
+        '<div class="trow">'+
+          '<div><label>Player</label><select id="tp">'+opts+'</select></div>'+
+          '<div><label>Pts</label><input type="number" id="ta" placeholder="50" min="1" max="'+g.coordBalance+'"/></div>'+
+          '<div><button class="pri" onclick="transferPoints()" style="margin-top:20px">Give</button></div>'+
+        '</div>'+
+        '<p style="font-size:11px;color:var(--tx3);margin-top:4px">Your balance: <strong>$'+g.coordBalance+'</strong></p>'+
+      '</div>';
+    }
+  }
+
+  // ── Roll history chart — shown for ALL roles ──
+  var chart='';
+  if (g.rollHistory&&g.rollHistory.length>0){
+    var counts=ANIMALS.map(function(a){return{a:a,count:g.rollHistory.filter(function(r){return r===a.id;}).length};});
+    var maxC=Math.max.apply(null,counts.map(function(c){return c.count;})); if(maxC<1) maxC=1;
+    var bars='';
+    for(var i=0;i<counts.length;i++){
+      var c=counts[i],pct=Math.round((c.count/maxC)*100);
+      bars+='<div class="ccol">'+
+        '<div class="ccount">'+c.count+'</div>'+
+        '<div class="cbarw"><div class="cbar '+c.a.bar+'" style="height:'+Math.max(pct,3)+'%"></div></div>'+
+        '<div class="cemj">'+c.a.emoji+'</div>'+
+        '<div class="clabel">'+c.a.ml+'</div>'+
+      '</div>';
+    }
+    chart='<div class="chart"><p class="sh">Dice history ('+g.rollHistory.length+' rolls)</p><div class="cbars">'+bars+'</div></div>';
+  }
+
+  // ── Round log — shown for coordinator AND spectators ──
+  var roundLog='';
+  if ((S.isCoord||S.isSpectator)&&g.roundLog&&g.roundLog.length>0){
+    var entries='', shown=g.roundLog.slice(0,10);
+    for(var i=0;i<shown.length;i++){
+      var e=shown[i];
+      var bonTag=e.bonusHit?'<span class="lbtag">⭐ Bonus</span>':(e.bonusAnimal?'<span style="font-size:10px;color:var(--amb)">⭐ set</span>':'');
+      var wrows='';
+      if (e.winners.length>0){
+        for(var j=0;j<e.winners.length;j++){
+          var w=e.winners[j];
+          wrows+='<div class="lwrow"><span class="lwname">'+esc(w.player)+'</span><span style="color:var(--tx2);font-size:11px">'+w.bet+' → </span><span class="lwpts'+(w.isBonus?' bon':'')+'">+'+w.payout+(w.isBonus?' ⭐':'')+'</span></div>';
+        }
+      } else {
+        wrows='<div class="lnow">No winners — coord took '+e.totalBets+' pts</div>';
+      }
+      entries+='<div class="lentry">'+
+        '<div class="lhdr"><span class="lround">R'+e.round+' S'+e.set+'</span><span class="lanim">'+e.animalEmoji+' '+e.animalMl+'</span><span style="font-size:11px;color:var(--tx2)">'+e.animalName+' ('+e.roll+')</span>'+bonTag+'</div>'+
+        '<div class="lbody">'+wrows+'</div></div>';
+    }
+    roundLog='<div class="rlog"><p class="sh" style="margin-bottom:8px">Dice log (last '+shown.length+')</p>'+entries+'</div>';
+  }
+
+  // ── Sidebar leaderboard ──
+  var lb=buildLB(g);
+
+  var main='<div>'+
+    '<div class="rhdr">'+
+      '<div><p style="font-size:11px;color:var(--tx2);margin-bottom:1px">'+esc(g.name)+'</p>'+
+        '<div class="codebadge">'+S.roomCode+'</div></div>'+
+      '<div style="flex:1"></div>'+
+      '<div style="text-align:right">'+
+        '<span class="rtag '+(S.isCoord?'rtag-c':S.isSpectator?'rtag-s':'rtag-p')+'">'+(S.isCoord?'Coordinator':S.isSpectator?'Spectator':'Player')+'</span>'+
+        '<p style="font-size:13px;font-weight:500;margin-top:3px">'+esc(S.playerName)+'</p>'+
+        (!S.isCoord&&!S.isSpectator?'<span class="baltag">'+bal+' pts</span>':'')+
+        (S.isCoord?'<span class="baltag">💰 $'+g.coordBalance+'</span>':'')+
+      '</div>'+
+    '</div>'+
+    offlineBar+
+    '<p class="sh">Round '+g.round+' · Set '+g.set+' of '+g.setsPerRound+'</p>'+
+    setProg+
+    bonusSec+bonusHint+
+    '<div class="cgrid">'+cards+'</div>'+
+    betForm+setPanel+
+    '<p class="sh">Bets this roll ('+g.bets.length+')</p>'+
+    '<div>'+betsHTML+'</div>'+
+    '<hr class="divider"/>'+
+    ann+diceArea+transferUI+banner+
+    chart+roundLog+
+    '<div class="livind"><div class="livdot"></div>Real-time · Socket.io</div>'+
+  '</div>';
+
+  return '<div class="glayout">'+main+lb+'</div>';
+}
+
+function buildLB(g){
+  var lb=g.leaderboard||[], players=g.players||{};
+  // 6-col grid: # | Player | Rnds | Sets | Pts | Avg/Set
+  var header='<div class="lbcols lbcols-6" style="margin-bottom:4px">'+
+    '<div class="lbcol-hdr">#</div>'+
+    '<div class="lbcol-hdr" style="text-align:left">Player</div>'+
+    '<div class="lbcol-hdr" title="Rounds played">Rnds</div>'+
+    '<div class="lbcol-hdr" title="Sets played">Sets</div>'+
+    '<div class="lbcol-hdr" title="Total tournament points (20 per winning bet)">Pts</div>'+
+    '<div class="lbcol-hdr" title="Avg points per set — ranked by this">Avg</div>'+
+  '</div>';
+  var coordRow='<div class="lbcrow">'+
+    '<span class="lbrank">🎲</span>'+
+    '<span class="lbname">'+(g.coordName||'Coordinator')+(S.isCoord?'<span class="medot"></span>':'')+'<span class="lbbadge">coord</span></span>'+
+    '<span class="lbpts hi">$'+g.coordBalance+'</span></div>';
+  var rows='';
+  if (lb.length===0){
+    rows='<p style="font-size:12px;color:var(--tx3);padding:6px 0">No players yet</p>';
+  } else {
+    for(var i=0;i<lb.length;i++){
+      var p=lb[i],me=p.player_name===S.playerName&&!S.isCoord;
+      var avg=p.avg_per_set||0;
+      var avgColor=avg>=20?'var(--grn)':avg>=10?'var(--ami)':'var(--tx2)';
+      rows+='<div class="lbcols lbcols-6" style="padding:4px 0;border-bottom:.5px solid var(--bd)">'+
+        '<div class="lbcol-val" style="text-align:center;font-size:11px;color:var(--tx3)">'+(i+1)+'</div>'+
+        '<div class="lbcol-val" style="text-align:left;font-weight:500;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.player_name)+(me?'<span class="medot"></span>':'')+'</div>'+
+        '<div class="lbcol-val">'+p.rounds_played+'</div>'+
+        '<div class="lbcol-val">'+p.sets_played+'</div>'+
+        '<div class="lbcol-val" style="font-weight:600;color:var(--ami)">'+(p.total_points||0)+'</div>'+
+        '<div class="lbcol-val" style="font-weight:600;color:'+avgColor+'">'+avg+'</div>'+
+      '</div>';
+    }
+  }
+  // Current set balances
+  var inGame='', pnames=Object.keys(players);
+  if (pnames.length>0){
+    var sorted=pnames.map(function(n){return{n:n,b:players[n].balance,a:players[n].active};}).sort(function(a,b){return b.b-a.b;});
+    var brows='';
+    for(var i=0;i<sorted.length;i++){
+      var p=sorted[i],me=p.n===S.playerName&&!S.isCoord;
+      var ptsCls=p.b<MIN_BET?'gn':p.b>=70?'hi':p.b>=40?'mi':'lo';
+      brows+='<div class="lbrow">'+
+        '<span class="lbrank">'+(p.a?i+1:'—')+'</span>'+
+        '<span class="lbname'+(p.a?'':' out')+'">'+esc(p.n)+(me?'<span class="medot"></span>':'')+'</span>'+
+        '<span class="lbpts '+ptsCls+'">$'+p.b+'</span></div>';
+    }
+    inGame='<hr class="divider" style="margin:.5rem 0"/><p class="sh" style="margin-bottom:6px">This set</p>'+brows;
+  }
+  var specCount=g.spectators&&g.spectators.length?'<div class="lbfoot" style="border-top:none;padding-top:2px">👁 '+g.spectators.length+' spectator'+(g.spectators.length!==1?'s':'')+' watching</div>':'';
+  return '<div class="lb">'+
+    '<div class="lbtit">Tournament</div>'+
+    '<div class="lb-subtit">Pts: +20 per winning bet · Ranked by Avg pts/set</div>'+
+    coordRow+header+rows+inGame+
+    '<div class="lbfoot">Avg = total pts ÷ sets played · $ = round balance</div>'+specCount+
+  '</div>';
+}
+
+// ── Init ──────────────────────────────────────────────────────
+loadFeatured();
+loadPublishedResult();
+// Refresh featured + published result every 15 seconds while on home screen
+S.featuredTimer = setInterval(function(){
+  if (S.screen==='home'){ loadFeatured(); loadPublishedResult(); }
+}, 15000);
+
+apiGet('/api/admin/me', function(r){
+  if (r.loggedIn){
+    S.adminLoggedIn=true; S.adminUsername=r.username;
+    // Pre-load bet config so admin panel shows current values
+    apiGet('/api/admin/bet-config', function(bc){
+      if (bc.config){
+        MIN_BET  = bc.config.min;
+        MAX_BET  = bc.config.max;
+        BET_STEP = bc.config.step;
+        STARTING = bc.config.startingBalance || STARTING;
+      }
+      render();
+    });
+  } else {
+    render();
+  }
+});
+</script>
+</body>
+</html>
